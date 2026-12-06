@@ -1,5 +1,7 @@
 # Locale Cases
 
+[![CI](https://github.com/onerkoray/locale-cases/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/locale-cases/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A portable test pack for user-facing locale behavior. The first pack covers
 Turkish search, Unicode normalization and UTF-8 CSV round trips.
 
