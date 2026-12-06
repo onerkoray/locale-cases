@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "id": "tr-core",
+  "locale": "tr-TR",
+  "cases": [
+    {
+      "kind": "search",
+      "id": "search.dotted-i",
+      "label": "Uppercase dotted İ matches lowercase i",
+      "input": { "text": "İSTANBUL kataloğu", "query": "istanbul" },
+      "expected": true
+    },
+    {
+      "kind": "search",
+      "id": "search.dotless-i",
+      "label": "Uppercase I matches lowercase dotless ı",
+      "input": { "text": "IŞIK arşivi", "query": "ışık" },
+      "expected": true
+    },
+    {
+      "kind": "search",
+      "id": "search.dotless-is-distinct",
+      "label": "Turkish search keeps i distinct from ı",
+      "input": { "text": "IŞIK arşivi", "query": "işik" },
+      "expected": false
+    },
+    {
+      "kind": "search",
+      "id": "search.decomposed-dotted-i",
+      "label": "Decomposed dotted İ matches precomposed text",
+      "input": { "text": "I\u0307STANBUL", "query": "İstanbul" },
+      "expected": true
+    },
+    {
+      "kind": "search",
+      "id": "search.no-accent-fold",
+      "label": "Exact search keeps accents significant",
+      "input": { "text": "Çağrı", "query": "cagri" },
+      "expected": false
+    },
+    {
+      "kind": "normalize",
+      "id": "normalize.compose-cedilla",
+      "label": "NFC composes a decomposed cedilla",
+      "input": { "text": "s\u0327", "form": "NFC" },
+      "expected": "ş"
+    },
+    {
+      "kind": "normalize",
+      "id": "normalize.decompose-dot",
+      "label": "NFD decomposes uppercase dotted İ",
+      "input": { "text": "İ", "form": "NFD" },
+      "expected": "I\u0307"
+    },
+    {
+      "kind": "normalize",
+      "id": "normalize.compatibility-space",
+      "label": "NFKC folds a compatibility space",
+      "input": { "text": "Kütüphane\u00a0arşivi", "form": "NFKC" },
+      "expected": "Kütüphane arşivi"
+    },
+    {
+      "kind": "normalize",
+      "id": "normalize.preserve-emoji",
+      "label": "NFC preserves an emoji joiner sequence",
+      "input": { "text": "👩‍💻", "form": "NFC" },
+      "expected": "👩‍💻"
+    },
+    {
+      "kind": "csv",
+      "id": "csv.bom-turkish-text",
+      "label": "UTF-8 BOM is consumed and Turkish fields round-trip",
+      "input": { "encoding": "utf8", "text": "\ufeffil,ad\r\nİzmir,Işık\r\n" },
+      "expected": { "status": "ok", "rows": [["il", "ad"], ["İzmir", "Işık"]] }
+    },
+    {
+      "kind": "csv",
+      "id": "csv.quoted-comma-and-newline",
+      "label": "Quoted CSV fields preserve commas, quotes and embedded CRLF",
+      "input": { "encoding": "utf8", "text": "ad,not\r\n\"İpek, Öner\",\"İlk satır\r\n\"\"İkinci\"\" satır\"\r\n" },
+      "expected": { "status": "ok", "rows": [["ad", "not"], ["İpek, Öner", "İlk satır\r\n\"İkinci\" satır"]] }
+    },
+    {
+      "kind": "csv",
+      "id": "csv.preserve-codepoints",
+      "label": "CSV preserves decomposed Unicode and significant whitespace",
+      "input": { "encoding": "utf8", "text": "ad,not\nI\u0307pek,\"  boşluk  \"\n" },
+      "expected": { "status": "ok", "rows": [["ad", "not"], ["I\u0307pek", "  boşluk  "]] }
+    },
+    {
+      "kind": "csv",
+      "id": "csv.empty-cells",
+      "label": "Empty trailing and quoted fields stay empty strings",
+      "input": { "encoding": "utf8", "text": "il,not\nİzmir,\n\"\",\"a\"\n" },
+      "expected": { "status": "ok", "rows": [["il", "not"], ["İzmir", ""], ["", "a"]] }
+    },
+    {
+      "kind": "csv",
+      "id": "csv.invalid-utf8",
+      "label": "Malformed UTF-8 is rejected rather than repaired",
+      "input": { "encoding": "hex", "hex": "78c3280a" },
+      "expected": { "status": "invalid_utf8" }
+    },
+    {
+      "kind": "csv",
+      "id": "csv.unclosed-quote",
+      "label": "An unclosed quote is an input error",
+      "input": { "encoding": "utf8", "text": "ad,not\nİpek,\"açık\n" },
+      "expected": { "status": "invalid_csv" }
+    },
+    {
+      "kind": "csv",
+      "id": "csv.ragged-rows",
+      "label": "An inconsistent row width is rejected",
+      "input": { "encoding": "utf8", "text": "ad,not\nİpek,örnek,fazla\n" },
+      "expected": { "status": "invalid_csv" }
+    }
+  ]
+}

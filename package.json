@@ -1,0 +1,42 @@
+{
+  "name": "locale-cases",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/onerkoray/locale-cases.git" },
+  "type": "module",
+  "description": "Portable cases for locale-sensitive application behavior",
+  "engines": { "node": ">=22" },
+  "bin": { "locale-cases": "./dist/src/cli.js" },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist/src/*.js",
+    "dist/src/*.d.ts",
+    "packs/tr-core.v1.json",
+    "integrations/translationum/cases.json",
+    "integrations/translationum/catalogue.mjs",
+    "integrations/translationum/check.mjs",
+    "integrations/translationum/README.md",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test dist/test/replay.test.js",
+    "demo": "node dist/src/cli.js --pack packs/tr-core.v1.json",
+    "test:translationum": "node integrations/translationum/check.mjs"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.0"
+  }
+}

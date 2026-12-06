@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "translationum-bnf-locale",
+  "reports": {
+    "bnf-camus": "0f8b7cc3c26ef1ee64729db794e352131ca510b5674b978a325b71042f536c20",
+    "bnf-kafka": "24e2f71dd4a70c361bd768a3d1f598a9ad2702a1627b0cc75b738b6465b02e64"
+  },
+  "cases": [
+    {
+      "id": "search.turkish-dotless-query",
+      "kind": "record_search",
+      "report": "bnf-camus",
+      "record": "FRBNF329395630000000",
+      "query": "Yabancı",
+      "expected": true
+    },
+    {
+      "id": "search.turkish-dotted-and-decomposed-query",
+      "kind": "record_search",
+      "report": "bnf-camus",
+      "record": "FRBNF329395630000000",
+      "query": "SAMI\u0307H TI\u0307RYAKI\u0307OG\u0306LU",
+      "expected": true
+    },
+    {
+      "id": "search.decomposed-cedilla-and-breve",
+      "kind": "record_search",
+      "report": "bnf-camus",
+      "record": "FRBNF329395630000000",
+      "query": "C\u0327EVI\u0307REN TIRYAKIOG\u0306LU",
+      "expected": true
+    },
+    {
+      "id": "search.translator-and-missing-term",
+      "kind": "record_search",
+      "report": "bnf-camus",
+      "record": "FRBNF329395630000000",
+      "query": "Tiryakioğlu Ankara",
+      "expected": false
+    },
+    {
+      "id": "search.french-decomposed-title",
+      "kind": "record_search",
+      "report": "bnf-kafka",
+      "record": "FRBNF34584060000000X",
+      "query": "ME\u0301TAMORPHOSE Kafka",
+      "expected": true
+    },
+    {
+      "id": "unicode.turkish-evidence-preserved",
+      "kind": "evidence_normalize",
+      "report": "bnf-camus",
+      "record": "FRBNF329395630000000",
+      "evidence": "publication_title",
+      "form": "NFD",
+      "expected": "Yabanci [L'Etranger], roman. C\u0327eviren : Samih Tiryakiog\u030clu"
+    },
+    {
+      "id": "unicode.french-title-nfc",
+      "kind": "evidence_normalize",
+      "report": "bnf-kafka",
+      "record": "FRBNF34584060000000X",
+      "evidence": "publication_title",
+      "form": "NFC",
+      "expected": "La Métamorphose"
+    }
+  ]
+}
