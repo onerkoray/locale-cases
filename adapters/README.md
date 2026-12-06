@@ -33,6 +33,9 @@ Rules:
 * A request unanswered for 10 seconds is an error.
 
 [`python/stdlib.py`](python/stdlib.py) is a complete adapter in 60 lines.
+[`postgres/adapter.py`](postgres/adapter.py) runs each case as SQL through
+`psql` (`adapter.py icu|default [psql command…]`), with values passed as psql
+variables, never spliced into SQL.
 Wrap your application's own functions the same way: call the search your
 product uses, the collation your database uses, the CSV writer your export
 uses.

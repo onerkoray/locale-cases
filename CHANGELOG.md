@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- PostgreSQL adapter: runs search, case mapping, sorting and normalization
+  as SQL through `psql`, with the ICU collation of the pack's locale or the
+  database default. [docs/postgresql.md](docs/postgresql.md): ICU passes
+  every database case; the default `en_US.utf8` of the official images
+  passes 10/18 Turkish cases on Debian (glibc) and 9/18 on Alpine (musl).
+- CI runs the adapter against a `postgres:17` service.
+
 ## 0.2.0
 
 - **Any language.** `--exec NAME=COMMAND` runs a pack against an external

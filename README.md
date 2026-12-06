@@ -19,6 +19,14 @@ $ locale-cases --pack packs/tr-core.v1.json --exec "python=python3 adapters/pyth
 
 Full tables: [docs/compatibility.md](docs/compatibility.md).
 
+The database is often where locale behavior breaks. Against PostgreSQL 17
+([docs/postgresql.md](docs/postgresql.md)), the ICU collation of the
+pack's locale (`COLLATE "tr-TR-x-icu"`) passes every database case, while
+the default `en_US.utf8` collation of the official images passes 10 of 18
+Turkish cases on Debian and 9 on Alpine: `upper('istanbul')` is
+`ISTANBUL`, and `ORDER BY` puts `Ilık` before `ılık`, on Alpine `çay` after
+`uçak`.
+
 ## Why another test suite
 
 | | what it checks | expected outcomes | locale policy | runs against your app |
