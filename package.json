@@ -1,12 +1,19 @@
 {
   "name": "locale-cases",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/onerkoray/locale-cases.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onerkoray/locale-cases.git"
+  },
   "type": "module",
-  "description": "Portable cases for locale-sensitive application behavior",
-  "engines": { "node": ">=22" },
-  "bin": { "locale-cases": "./dist/src/cli.js" },
+  "description": "Portable, policy-explicit cases for locale-sensitive application behavior, runnable against any language",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "locale-cases": "./dist/src/cli.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
@@ -16,7 +23,9 @@
   "files": [
     "dist/src/*.js",
     "dist/src/*.d.ts",
-    "packs/tr-core.v1.json",
+    "packs/*.json",
+    "adapters/python/stdlib.py",
+    "adapters/README.md",
     "integrations/translationum/cases.json",
     "integrations/translationum/catalogue.mjs",
     "integrations/translationum/check.mjs",
@@ -29,7 +38,8 @@
     "prepack": "npm run build",
     "test": "npm run build && node --test dist/test/replay.test.js",
     "demo": "node dist/src/cli.js --pack packs/tr-core.v1.json",
-    "test:translationum": "node integrations/translationum/check.mjs"
+    "test:translationum": "node integrations/translationum/check.mjs",
+    "compat": "npm run build && node scripts/compat.mjs"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

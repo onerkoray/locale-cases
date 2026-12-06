@@ -6,29 +6,98 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { referenceAdapter } from "../src/adapter.js";
+import { ExecAdapter } from "../src/exec.js";
+import { markdownMatrix } from "../src/matrix.js";
 import { runCases } from "../src/runner.js";
 import { packSchema } from "../src/schema.js";
 
 const fixture = new URL("../../packs/tr-core.v1.json", import.meta.url);
 const pack = packSchema.parse(JSON.parse(readFileSync(fixture, "utf8")) as unknown);
+const german = packSchema.parse(JSON.parse(readFileSync(new URL("../../packs/de-core.v1.json", import.meta.url), "utf8")) as unknown);
+const pythonAdapter = fileURLToPath(new URL("../../adapters/python/stdlib.py", import.meta.url));
+const python = process.platform === "win32" ? "python" : "python3";
+const hasPython = spawnSync(python, ["--version"]).status === 0;
 
-test("the reference adapter satisfies every portable case", () => {
-  const result = runCases(pack, referenceAdapter);
-  assert.deepEqual(result.counts, { total: 16, passed: 16, failed: 0 }, JSON.stringify(result));
+test("the reference adapter satisfies every portable case", async () => {
+  for (const [item, total] of [[pack, 25], [german, 8]] as const) {
+    const result = await runCases(item, referenceAdapter);
+    assert.deepEqual(result.counts, { total, passed: total, failed: 0, unsupported: 0, error: 0 }, JSON.stringify(result));
+  }
 });
 
-test("locale-neutral lowercasing causes observable Turkish search regressions", () => {
+test("locale-neutral lowercasing causes observable Turkish search regressions", async () => {
   const incorrect = { ...referenceAdapter, search: (text: string, query: string) =>
     text.normalize("NFC").toLowerCase().includes(query.normalize("NFC").toLowerCase()) };
-  const mismatches = runCases(pack, incorrect, "search").results.filter(item => !item.passed);
+  const mismatches = (await runCases(pack, incorrect, { kind: "search" })).results.filter(item => !item.passed);
   assert.ok(mismatches.some(item => item.id === "search.dotless-i"));
   assert.ok(mismatches.some(item => item.id === "search.dotted-i"));
 });
 
-test("CSV encoder drift fails even when the decoder first produces correct cells", () => {
+test("root-locale case mapping and code point sorting fail the Turkish pack", async () => {
+  const incorrect = { ...referenceAdapter,
+    changeCase: (text: string, to: string) => to === "upper" ? text.toUpperCase() : text.toLowerCase(),
+    sort: (items: readonly string[]) => [...items].sort() };
+  const result = await runCases(pack, incorrect);
+  const failed = new Set(result.results.filter(item => item.status === "failed").map(item => item.id));
+  for (const id of ["case.upper-dotted-i", "case.lower-capital-i", "case.lower-dotted-capital-i", "sort.alphabet", "sort.case-is-secondary"]) {
+    assert.ok(failed.has(id), id);
+  }
+  assert.ok(!failed.has("case.upper-mixed") || failed.has("case.upper-dotted-i"));
+});
+
+test("a missing behavior is reported as unsupported, not as a failure", async () => {
+  const { sort: _sort, changeCase: _case, ...partial } = referenceAdapter;
+  const result = await runCases(pack, partial);
+  assert.equal(result.counts.unsupported, 9);
+  assert.equal(result.counts.failed, 0);
+  const throwing = { ...referenceAdapter, sort: () => { throw new Error("boom"); } };
+  assert.equal((await runCases(pack, throwing, { kind: "sort" })).counts.error, 3);
+});
+
+test("sort expectations must be a permutation of the items", () => {
+  const first = german.cases.find(item => item.kind === "sort");
+  assert.ok(first && first.kind === "sort");
+  const broken = { ...first, expected: [...first.expected.slice(1), "Extra"] };
+  assert.equal(packSchema.safeParse({ ...german, cases: [broken] }).success, false);
+  assert.equal(packSchema.safeParse({ ...german, locale: "de_DE" }).success, false);
+});
+
+test("an external adapter speaks the exec protocol", { skip: !hasPython && "Python is not installed" }, async () => {
+  const adapter = new ExecAdapter([python, pythonAdapter]);
+  try {
+    const result = await runCases(pack, adapter, { name: "python" });
+    const status = new Map(result.results.map(item => [item.id, item.status]));
+    assert.equal(result.counts.total, 25);
+    assert.equal(result.counts.error, 0, JSON.stringify(result.results.filter(r => r.status === "error")));
+    // Python's str.lower()/upper() and sorted() ignore the locale.
+    assert.equal(status.get("case.upper-dotted-i"), "failed");
+    assert.equal(status.get("sort.alphabet"), "failed");
+    assert.equal(status.get("search.dotted-i"), "failed");
+    // Its csv module accepts rows of different widths.
+    assert.equal(status.get("csv.ragged-rows"), "failed");
+    assert.equal(status.get("normalize.compose-cedilla"), "passed");
+    assert.equal(status.get("csv.quoted-comma-and-newline"), "passed");
+    const matrix = markdownMatrix(pack, [await runCases(pack, referenceAdapter), result]);
+    assert.match(matrix, /\| case\.upper-dotted-i \| case \| `İSTANBUL` \| ✓ \| ✗ `ISTANBUL` \|/u);
+  } finally {
+    await adapter.close();
+  }
+});
+
+test("an adapter that dies or answers garbage produces errors, not a hang", async () => {
+  const dead = new ExecAdapter([process.execPath, "-e", "process.exit(3)"]);
+  const result = await runCases(pack, dead, { kind: "search" });
+  assert.equal(result.counts.error, result.counts.total);
+  await dead.close();
+  const garbage = new ExecAdapter([process.execPath, "-e", "process.stdin.on('data', () => process.stdout.write('nope\\n'))"]);
+  assert.equal((await runCases(pack, garbage, { kind: "normalize" })).counts.error, 4);
+  await garbage.close();
+});
+
+test("CSV encoder drift fails even when the decoder first produces correct cells", async () => {
   const incorrect = { ...referenceAdapter, encodeCsv: (rows: readonly (readonly string[])[]) =>
     new TextEncoder().encode(rows.map(row => row.join(",")).join("\n")) };
-  const result = runCases(pack, incorrect, "csv");
+  const result = await runCases(pack, incorrect, { kind: "csv" });
   const regression = result.results.find(item => item.id === "csv.quoted-comma-and-newline");
   assert.equal(regression?.passed, false);
   assert.equal((regression?.actual as { status: string }).status, "round_trip_mismatch");
@@ -49,7 +118,7 @@ test("CLI emits a machine-readable report and rejects invalid selection", () => 
   const file = fileURLToPath(fixture);
   const result = spawnSync(process.execPath, [cli, "--pack", file, "--kind", "csv", "--format", "json"], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout).counts, { total: 7, passed: 7, failed: 0 });
+  assert.deepEqual(JSON.parse(result.stdout).reports[0].counts, { total: 7, passed: 7, failed: 0, unsupported: 0, error: 0 });
   const invalid = spawnSync(process.execPath, [cli, "--pack", file, "--kind", "unknown"], { encoding: "utf8" });
   assert.equal(invalid.status, 2);
   assert.equal(invalid.stdout, "");
@@ -68,5 +137,5 @@ test("CLI returns exit 1 with a report for a well-formed case that fails", t => 
   const cli = fileURLToPath(new URL("../src/cli.js", import.meta.url));
   const result = spawnSync(process.execPath, [cli, "--pack", path, "--format", "json"], { encoding: "utf8" });
   assert.equal(result.status, 1, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout).counts, { total: 1, passed: 0, failed: 1 });
+  assert.deepEqual(JSON.parse(result.stdout).reports[0].counts, { total: 1, passed: 0, failed: 1, unsupported: 0, error: 0 });
 });
