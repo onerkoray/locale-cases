@@ -2,118 +2,358 @@
   "version": 1,
   "id": "tr-core",
   "locale": "tr-TR",
+  "policy": "Search: NFC, then Turkish lowercasing, then substring match; dotted and dotless I are distinct letters and accents are significant. Case mapping and ordering follow Turkish rules (CLDR tr). CSV: strict UTF-8, optional BOM, comma, LF or CRLF, consistent row width.",
   "cases": [
     {
       "kind": "search",
       "id": "search.dotted-i",
       "label": "Uppercase dotted İ matches lowercase i",
-      "input": { "text": "İSTANBUL kataloğu", "query": "istanbul" },
+      "input": {
+        "text": "İSTANBUL kataloğu",
+        "query": "istanbul"
+      },
       "expected": true
     },
     {
       "kind": "search",
       "id": "search.dotless-i",
       "label": "Uppercase I matches lowercase dotless ı",
-      "input": { "text": "IŞIK arşivi", "query": "ışık" },
+      "input": {
+        "text": "IŞIK arşivi",
+        "query": "ışık"
+      },
       "expected": true
     },
     {
       "kind": "search",
       "id": "search.dotless-is-distinct",
       "label": "Turkish search keeps i distinct from ı",
-      "input": { "text": "IŞIK arşivi", "query": "işik" },
+      "input": {
+        "text": "IŞIK arşivi",
+        "query": "işik"
+      },
       "expected": false
     },
     {
       "kind": "search",
       "id": "search.decomposed-dotted-i",
       "label": "Decomposed dotted İ matches precomposed text",
-      "input": { "text": "I\u0307STANBUL", "query": "İstanbul" },
+      "input": {
+        "text": "İSTANBUL",
+        "query": "İstanbul"
+      },
       "expected": true
     },
     {
       "kind": "search",
       "id": "search.no-accent-fold",
       "label": "Exact search keeps accents significant",
-      "input": { "text": "Çağrı", "query": "cagri" },
+      "input": {
+        "text": "Çağrı",
+        "query": "cagri"
+      },
       "expected": false
     },
     {
       "kind": "normalize",
       "id": "normalize.compose-cedilla",
       "label": "NFC composes a decomposed cedilla",
-      "input": { "text": "s\u0327", "form": "NFC" },
+      "input": {
+        "text": "ş",
+        "form": "NFC"
+      },
       "expected": "ş"
     },
     {
       "kind": "normalize",
       "id": "normalize.decompose-dot",
       "label": "NFD decomposes uppercase dotted İ",
-      "input": { "text": "İ", "form": "NFD" },
-      "expected": "I\u0307"
+      "input": {
+        "text": "İ",
+        "form": "NFD"
+      },
+      "expected": "İ"
     },
     {
       "kind": "normalize",
       "id": "normalize.compatibility-space",
       "label": "NFKC folds a compatibility space",
-      "input": { "text": "Kütüphane\u00a0arşivi", "form": "NFKC" },
+      "input": {
+        "text": "Kütüphane arşivi",
+        "form": "NFKC"
+      },
       "expected": "Kütüphane arşivi"
     },
     {
       "kind": "normalize",
       "id": "normalize.preserve-emoji",
       "label": "NFC preserves an emoji joiner sequence",
-      "input": { "text": "👩‍💻", "form": "NFC" },
+      "input": {
+        "text": "👩‍💻",
+        "form": "NFC"
+      },
       "expected": "👩‍💻"
     },
     {
       "kind": "csv",
       "id": "csv.bom-turkish-text",
       "label": "UTF-8 BOM is consumed and Turkish fields round-trip",
-      "input": { "encoding": "utf8", "text": "\ufeffil,ad\r\nİzmir,Işık\r\n" },
-      "expected": { "status": "ok", "rows": [["il", "ad"], ["İzmir", "Işık"]] }
+      "input": {
+        "encoding": "utf8",
+        "text": "﻿il,ad\r\nİzmir,Işık\r\n"
+      },
+      "expected": {
+        "status": "ok",
+        "rows": [
+          [
+            "il",
+            "ad"
+          ],
+          [
+            "İzmir",
+            "Işık"
+          ]
+        ]
+      }
     },
     {
       "kind": "csv",
       "id": "csv.quoted-comma-and-newline",
       "label": "Quoted CSV fields preserve commas, quotes and embedded CRLF",
-      "input": { "encoding": "utf8", "text": "ad,not\r\n\"İpek, Öner\",\"İlk satır\r\n\"\"İkinci\"\" satır\"\r\n" },
-      "expected": { "status": "ok", "rows": [["ad", "not"], ["İpek, Öner", "İlk satır\r\n\"İkinci\" satır"]] }
+      "input": {
+        "encoding": "utf8",
+        "text": "ad,not\r\n\"İpek, Öner\",\"İlk satır\r\n\"\"İkinci\"\" satır\"\r\n"
+      },
+      "expected": {
+        "status": "ok",
+        "rows": [
+          [
+            "ad",
+            "not"
+          ],
+          [
+            "İpek, Öner",
+            "İlk satır\r\n\"İkinci\" satır"
+          ]
+        ]
+      }
     },
     {
       "kind": "csv",
       "id": "csv.preserve-codepoints",
       "label": "CSV preserves decomposed Unicode and significant whitespace",
-      "input": { "encoding": "utf8", "text": "ad,not\nI\u0307pek,\"  boşluk  \"\n" },
-      "expected": { "status": "ok", "rows": [["ad", "not"], ["I\u0307pek", "  boşluk  "]] }
+      "input": {
+        "encoding": "utf8",
+        "text": "ad,not\nİpek,\"  boşluk  \"\n"
+      },
+      "expected": {
+        "status": "ok",
+        "rows": [
+          [
+            "ad",
+            "not"
+          ],
+          [
+            "İpek",
+            "  boşluk  "
+          ]
+        ]
+      }
     },
     {
       "kind": "csv",
       "id": "csv.empty-cells",
       "label": "Empty trailing and quoted fields stay empty strings",
-      "input": { "encoding": "utf8", "text": "il,not\nİzmir,\n\"\",\"a\"\n" },
-      "expected": { "status": "ok", "rows": [["il", "not"], ["İzmir", ""], ["", "a"]] }
+      "input": {
+        "encoding": "utf8",
+        "text": "il,not\nİzmir,\n\"\",\"a\"\n"
+      },
+      "expected": {
+        "status": "ok",
+        "rows": [
+          [
+            "il",
+            "not"
+          ],
+          [
+            "İzmir",
+            ""
+          ],
+          [
+            "",
+            "a"
+          ]
+        ]
+      }
     },
     {
       "kind": "csv",
       "id": "csv.invalid-utf8",
       "label": "Malformed UTF-8 is rejected rather than repaired",
-      "input": { "encoding": "hex", "hex": "78c3280a" },
-      "expected": { "status": "invalid_utf8" }
+      "input": {
+        "encoding": "hex",
+        "hex": "78c3280a"
+      },
+      "expected": {
+        "status": "invalid_utf8"
+      }
     },
     {
       "kind": "csv",
       "id": "csv.unclosed-quote",
       "label": "An unclosed quote is an input error",
-      "input": { "encoding": "utf8", "text": "ad,not\nİpek,\"açık\n" },
-      "expected": { "status": "invalid_csv" }
+      "input": {
+        "encoding": "utf8",
+        "text": "ad,not\nİpek,\"açık\n"
+      },
+      "expected": {
+        "status": "invalid_csv"
+      }
     },
     {
       "kind": "csv",
       "id": "csv.ragged-rows",
       "label": "An inconsistent row width is rejected",
-      "input": { "encoding": "utf8", "text": "ad,not\nİpek,örnek,fazla\n" },
-      "expected": { "status": "invalid_csv" }
+      "input": {
+        "encoding": "utf8",
+        "text": "ad,not\nİpek,örnek,fazla\n"
+      },
+      "expected": {
+        "status": "invalid_csv"
+      }
+    },
+    {
+      "kind": "case",
+      "id": "case.upper-dotted-i",
+      "label": "Turkish uppercase of i is dotted İ",
+      "input": {
+        "text": "istanbul",
+        "to": "upper"
+      },
+      "expected": "İSTANBUL"
+    },
+    {
+      "kind": "case",
+      "id": "case.upper-dotless-i",
+      "label": "Turkish uppercase of ı is plain I",
+      "input": {
+        "text": "ışık",
+        "to": "upper"
+      },
+      "expected": "IŞIK"
+    },
+    {
+      "kind": "case",
+      "id": "case.lower-capital-i",
+      "label": "Turkish lowercase of I is dotless ı",
+      "input": {
+        "text": "IRMAK",
+        "to": "lower"
+      },
+      "expected": "ırmak"
+    },
+    {
+      "kind": "case",
+      "id": "case.lower-dotted-capital-i",
+      "label": "Turkish lowercase of İ is a single i, not i + combining dot",
+      "input": {
+        "text": "İZMİR",
+        "to": "lower"
+      },
+      "expected": "izmir"
+    },
+    {
+      "kind": "case",
+      "id": "case.lower-decomposed-dotted-i",
+      "label": "I + combining dot above lowercases to i in Turkish",
+      "input": {
+        "text": "İZMİR",
+        "to": "lower"
+      },
+      "expected": "izmir"
+    },
+    {
+      "kind": "case",
+      "id": "case.upper-mixed",
+      "label": "Turkish uppercase keeps ç ğ ö ş ü as their capitals",
+      "input": {
+        "text": "çiğdem öğüş",
+        "to": "upper"
+      },
+      "expected": "ÇİĞDEM ÖĞÜŞ"
+    },
+    {
+      "kind": "sort",
+      "id": "sort.alphabet",
+      "label": "Turkish alphabetical order puts ç ğ ı ö ş ü after their base letters",
+      "input": {
+        "items": [
+          "şeker",
+          "sabun",
+          "üzüm",
+          "uçak",
+          "ödev",
+          "ocak",
+          "çay",
+          "cam",
+          "ğ harfi",
+          "gazete",
+          "ılık",
+          "inek"
+        ]
+      },
+      "expected": [
+        "cam",
+        "çay",
+        "gazete",
+        "ğ harfi",
+        "ılık",
+        "inek",
+        "ocak",
+        "ödev",
+        "sabun",
+        "şeker",
+        "uçak",
+        "üzüm"
+      ]
+    },
+    {
+      "kind": "sort",
+      "id": "sort.dotless-before-dotted",
+      "label": "ı sorts before i, and I before İ",
+      "input": {
+        "items": [
+          "İnek",
+          "inek",
+          "Ilık",
+          "ılık"
+        ]
+      },
+      "expected": [
+        "ılık",
+        "Ilık",
+        "inek",
+        "İnek"
+      ]
+    },
+    {
+      "kind": "sort",
+      "id": "sort.case-is-secondary",
+      "label": "Case does not decide order before letters do",
+      "input": {
+        "items": [
+          "Zeytin",
+          "armut",
+          "Ayva",
+          "elma"
+        ]
+      },
+      "expected": [
+        "armut",
+        "Ayva",
+        "elma",
+        "Zeytin"
+      ]
     }
   ]
 }

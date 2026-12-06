@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "id": "de-core",
+  "locale": "de-DE",
+  "policy": "Case mapping follows German rules (ß uppercases to SS); ordering follows CLDR de (umlauts sort with their base letters, DIN 5007-1). Search: NFC, lowercasing, substring; umlauts are significant.",
+  "cases": [
+    {
+      "kind": "case",
+      "id": "case.upper-sharp-s",
+      "label": "ß uppercases to SS",
+      "input": {
+        "text": "straße",
+        "to": "upper"
+      },
+      "expected": "STRASSE"
+    },
+    {
+      "kind": "case",
+      "id": "case.lower-capital-sharp-s",
+      "label": "Capital ẞ lowercases to ß",
+      "input": {
+        "text": "GROẞ",
+        "to": "lower"
+      },
+      "expected": "groß"
+    },
+    {
+      "kind": "case",
+      "id": "case.lower-capital-i",
+      "label": "German I lowercases to dotted i",
+      "input": {
+        "text": "IGEL",
+        "to": "lower"
+      },
+      "expected": "igel"
+    },
+    {
+      "kind": "sort",
+      "id": "sort.umlauts-with-base",
+      "label": "Umlauts sort with their base letters, after the plain letter on a tie",
+      "input": {
+        "items": [
+          "Zebra",
+          "Öl",
+          "Axt",
+          "Ofen",
+          "Äpfel",
+          "Apfel"
+        ]
+      },
+      "expected": [
+        "Apfel",
+        "Äpfel",
+        "Axt",
+        "Ofen",
+        "Öl",
+        "Zebra"
+      ]
+    },
+    {
+      "kind": "sort",
+      "id": "sort.sharp-s",
+      "label": "ß sorts as ss",
+      "input": {
+        "items": [
+          "Strauß",
+          "Strasse",
+          "Straße",
+          "Stube"
+        ]
+      },
+      "expected": [
+        "Strasse",
+        "Straße",
+        "Strauß",
+        "Stube"
+      ]
+    },
+    {
+      "kind": "search",
+      "id": "search.case-insensitive",
+      "label": "Search ignores case",
+      "input": {
+        "text": "Münchner STRASSE",
+        "query": "münchner"
+      },
+      "expected": true
+    },
+    {
+      "kind": "search",
+      "id": "search.umlaut-significant",
+      "label": "Umlauts are significant: Mull does not match Müll",
+      "input": {
+        "text": "Müll",
+        "query": "mull"
+      },
+      "expected": false
+    },
+    {
+      "kind": "normalize",
+      "id": "normalize.compose-umlaut",
+      "label": "u + combining diaeresis composes to ü",
+      "input": {
+        "text": "ü",
+        "form": "NFC"
+      },
+      "expected": "ü"
+    }
+  ]
+}

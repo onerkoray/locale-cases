@@ -2,10 +2,40 @@
 
 [![CI](https://github.com/onerkoray/locale-cases/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/locale-cases/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A portable test pack for user-facing locale behavior. The first pack covers
-Turkish search, Unicode normalization and UTF-8 CSV round trips.
+Portable, policy-explicit test cases for the locale behavior users see:
+search, case mapping, sorting, Unicode normalization and CSV round trips.
+A pack states what the product should do in a locale; adapters connect it to
+the code that actually does it, in any language.
 
-## Run the MVP
+```text
+$ locale-cases --pack packs/tr-core.v1.json --exec "python=python3 adapters/python/stdlib.py" --format markdown
+| case                     | expected     | reference | python               |
+| case.upper-dotted-i      | İSTANBUL     | ✓         | ✗ ISTANBUL           |
+| case.lower-dotted-capital-i | izmir     | ✓         | ✗ i̇zmi̇r (i + U+0307) |
+| sort.alphabet            | cam, çay, …  | ✓         | ✗ cam, gazete, …, çay |
+| csv.ragged-rows          | invalid_csv  | ✓         | ✗ ok                 |
+| passed                   |              | 25/25     | 13/25                |
+```
+
+Full tables: [docs/compatibility.md](docs/compatibility.md).
+
+## Why another test suite
+
+| | what it checks | expected outcomes | locale policy | runs against your app |
+|---|---|---|---|---|
+| [Unicode conformance](https://github.com/unicode-org/conformance) | i18n libraries (ICU4C/J/X, ECMA-402) against CLDR | yes | CLDR only | no: libraries |
+| [csv-spectrum](https://github.com/maxogden/csv-spectrum) | CSV parsers | yes | none | JavaScript tests |
+| [Big List of Naughty Strings](https://github.com/minimaxir/big-list-of-naughty-strings) | input robustness | no | none | inputs only |
+| `NormalizationTest.txt`, ICU test data | one Unicode algorithm each | yes | none | library level |
+| **locale-cases** | application behavior across search, case, sort, normalization, CSV | yes | **written in the pack**, per product | **any language**, via `--exec` |
+
+Library conformance says ICU sorts Turkish correctly. It does not say that
+your search box, your database collation, or your CSV export uses it. A pack
+records the product decision ("accents are significant", "ı and i are
+distinct letters") as data, and the same cases run against the JavaScript
+front end, the Python back end and the export job.
+
+## Run
 
 Use Node.js 22 or later. From the project root:
 
@@ -14,23 +44,34 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run demo
 node dist/src/cli.js --pack packs/tr-core.v1.json --kind csv --format json
+node dist/src/cli.js --pack packs/de-core.v1.json --exec "python=python3 adapters/python/stdlib.py"
 ```
 
-The local CLI uses a reference adapter. It exits 0 when all selected
-cases pass, 1 when an expectation fails and 2 for invalid usage or input.
+The CLI runs the built-in reference adapter (the runtime's ICU) and every
+`--exec` adapter. It exits 0 when all selected cases pass, 1 when an
+expectation fails or an adapter errors and 2 for invalid usage or input.
+Cases an adapter does not implement are reported as unsupported; `--strict`
+fails them.
 The CLI reads a local pack and makes no runtime network calls.
 
-For a local archive install, use the `locale-cases-0.1.0.tgz` produced by
+For a local archive install, use the `locale-cases-0.2.0.tgz` produced by
 `npm pack`. Install it in a consuming project and pass the path to a case pack:
 
 ```sh
-npm install --save-dev --ignore-scripts /path/to/locale-cases-0.1.0.tgz
+npm install --save-dev --ignore-scripts /path/to/locale-cases-0.2.0.tgz
 npm exec --offline -- locale-cases --pack node_modules/locale-cases/packs/tr-core.v1.json
 ```
 
 Installation needs the npm dependencies or a populated local npm cache.
 
-## Policy in the first pack
+## Packs
+
+| pack | locale | cases | covers |
+|---|---|---:|---|
+| [tr-core](packs/tr-core.v1.json) | `tr-TR` | 25 | dotted/dotless I in search, case mapping and order; ç ğ ö ş ü ordering; NFC/NFKC; UTF-8 CSV |
+| [de-core](packs/de-core.v1.json) | `de-DE` | 8 | ß ↔ SS and ẞ; umlauts sorting with their base letters; umlauts significant in search |
+
+## Policy in the Turkish pack
 
 - **Turkish search** applies NFC and Turkish case conversion before substring
   matching. In this policy, dotted and dotless I are distinct and accents are
@@ -44,6 +85,10 @@ Installation needs the npm dependencies or a populated local npm cache.
   Encoding uses CRLF and UTF-8 without a BOM. Whitespace and Unicode in cell
   values are preserved. The CSV adapter is meant for data interchange. Review
   values before opening generated CSV in a spreadsheet.
+- **Case mapping** follows Turkish rules: `i` ↔ `İ`, `ı` ↔ `I`, and `İ`
+  lowercases to a single `i`, not `i` + U+0307.
+- **Sorting** follows CLDR `tr`: `c < ç`, `g < ğ`, `ı < i`, `o < ö`, `s < ş`,
+  `u < ü`; letter case is a secondary difference.
 
 ## Architecture and integration
 
@@ -53,16 +98,19 @@ application behaviors. The search, normalization and CSV reference
 implementations are independent modules. `src/cli.ts` handles local input,
 reporting and the CI exit code.
 
-A version 1 pack has an `id`, `locale`, and a `cases` array.
+A version 1 pack has an `id`, a canonical BCP 47 `locale`, an optional
+`policy` statement and a `cases` array.
 Each case has a unique `id`, a `kind`, a short `label`, `input` and
-`expected`. CSV input supports UTF-8 text or hex bytes for malformed
-encoding cases. See [the reusable Turkish pack](packs/tr-core.v1.json).
+`expected`. Kinds are `search`, `normalize`, `csv`, `case` and `sort`; a
+sort expectation must be a permutation of its items. CSV input supports
+UTF-8 text or hex bytes for malformed encoding cases. See [the reusable Turkish pack](packs/tr-core.v1.json).
 
-To test an application, import `packSchema` and `runCases` from
-`locale-cases`. Validate the pack and call `runCases(pack, adapter)`
-from a test. Implement the typed
-[adapter contract](src/adapter.ts) with your application's search,
-normalization and CSV functions. Keep expected outcomes in the pack so
+To test a JavaScript application, import `packSchema` and `runCases` from
+`locale-cases`, validate the pack and `await runCases(pack, adapter)` in a
+test. The typed [adapter contract](src/adapter.ts) has optional, possibly
+asynchronous methods for search, normalization, CSV, case mapping and
+sorting. For any other language, write a small program that speaks the
+[exec protocol](adapters/README.md) and pass it with `--exec`. Keep expected outcomes in the pack so
 other implementations can reuse the same cases.
 
 ## Translationum integration
