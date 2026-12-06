@@ -47,3 +47,29 @@ jobs:
           mkdir -p /tmp/consumer && cd /tmp/consumer && npm init -y >/dev/null
           npm install --save-dev --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE"/locale-cases-*.tgz
           npm exec --offline -- locale-cases --pack node_modules/locale-cases/packs/tr-core.v1.json
+
+  postgres:
+    name: PostgreSQL adapter
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: x
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      PGPASSWORD: x
+      LOCALE_CASES_TEST_PSQL: psql -h localhost -U postgres
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test

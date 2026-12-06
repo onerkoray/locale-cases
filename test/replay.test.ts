@@ -139,3 +139,23 @@ test("CLI returns exit 1 with a report for a well-formed case that fails", t => 
   assert.equal(result.status, 1, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout).reports[0].counts, { total: 1, passed: 0, failed: 1, unsupported: 0, error: 0 });
 });
+
+const psql = process.env.LOCALE_CASES_TEST_PSQL?.split(" ").filter(Boolean);
+test("PostgreSQL with the ICU collation meets every database case; the default does not",
+  { skip: (!psql || !hasPython) && "set LOCALE_CASES_TEST_PSQL to a psql command" }, async () => {
+    const adapter = fileURLToPath(new URL("../../adapters/postgres/adapter.py", import.meta.url));
+    const icu = new ExecAdapter([python, adapter, "icu", ...(psql ?? [])]);
+    const plain = new ExecAdapter([python, adapter, "default", ...(psql ?? [])]);
+    try {
+      const withIcu = await runCases(pack, icu, { name: "pg-icu" });
+      assert.equal(withIcu.counts.failed + withIcu.counts.error, 0, JSON.stringify(withIcu.results.filter(r => !r.passed && r.status !== "unsupported")));
+      assert.equal(withIcu.counts.unsupported, 7, "CSV is not a database behavior");
+      const withDefault = await runCases(pack, plain, { name: "pg-default" });
+      const status = new Map(withDefault.results.map(item => [item.id, item.status]));
+      assert.equal(status.get("case.upper-dotted-i"), "failed");
+      assert.equal(status.get("sort.dotless-before-dotted"), "failed");
+    } finally {
+      await icu.close();
+      await plain.close();
+    }
+  });

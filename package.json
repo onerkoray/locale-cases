@@ -25,6 +25,7 @@
     "dist/src/*.d.ts",
     "packs/*.json",
     "adapters/python/stdlib.py",
+    "adapters/postgres/adapter.py",
     "adapters/README.md",
     "integrations/translationum/cases.json",
     "integrations/translationum/catalogue.mjs",
