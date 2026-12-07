@@ -73,3 +73,40 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
+
+  mysql:
+    name: ${{ matrix.name }} adapter
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL 8.4
+            image: mysql:8.4
+            health: mysqladmin ping -uroot -px
+          - name: MariaDB 11.4
+            image: mariadb:11.4
+            health: healthcheck.sh --connect --innodb_initialized
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: x
+          MARIADB_ROOT_PASSWORD: x
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "${{ matrix.health }}" --health-interval 2s --health-timeout 5s --health-retries 60
+    env:
+      LOCALE_CASES_TEST_MYSQL: mysql -h 127.0.0.1 -P 3306 -uroot -px
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: mysql --version
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test

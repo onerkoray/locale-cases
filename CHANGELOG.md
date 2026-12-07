@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- MySQL and MariaDB adapter (`adapters/mysql/adapter.py`): search as
+  `LIKE '%query%'`, `UPPER()`/`LOWER()` and `ORDER BY` under the pack
+  locale's language collation (accent-insensitive or -sensitive) or the
+  server default. [docs/mysql.md](docs/mysql.md), from `mysql:8.4` and
+  `mariadb:11.4`: Turkish passes 8/25 on MySQL and 11/25 on MariaDB with
+  the language collation, 5/25 with either default. MySQL's Turkish
+  collation does not change `UPPER()`/`LOWER()`; `LOCATE()` misses
+  `istanbul` in `İSTANBUL` even where `LIKE` finds it. CI runs the
+  adapter against both servers.
 - PostgreSQL adapter: runs search, case mapping, sorting and normalization
   as SQL through `psql`, with the ICU collation of the pack's locale or the
   database default. [docs/postgresql.md](docs/postgresql.md): ICU passes

@@ -33,6 +33,10 @@ Rules:
 * A request unanswered for 10 seconds is an error.
 
 [`python/stdlib.py`](python/stdlib.py) is a complete adapter in 60 lines.
+[`mysql/adapter.py`](mysql/adapter.py) does the same for MySQL and MariaDB
+through the `mysql` or `mariadb` client (`adapter.py locale|locale-as|default|collation=NAME [client command…]`),
+with values sent as hex, so nothing is escaped by hand; search is
+`LIKE '%query%'`.
 [`postgres/adapter.py`](postgres/adapter.py) runs each case as SQL through
 `psql` (`adapter.py icu|default [psql command…]`), with values passed as psql
 variables, never spliced into SQL.
