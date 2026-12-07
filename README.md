@@ -27,6 +27,16 @@ Turkish cases on Debian and 9 on Alpine: `upper('istanbul')` is
 `ISTANBUL`, and `ORDER BY` puts `Ilık` before `ılık`, on Alpine `çay` after
 `uçak`.
 
+MySQL 8.4 and MariaDB 11.4 ([docs/mysql.md](docs/mysql.md)) split on the
+same pack. With the Turkish collation both keep `i` and `ı` apart in
+`LIKE` and sort the alphabet correctly, but only MariaDB's
+`utf8mb4_uca1400_turkish_ai_ci` also maps case the Turkish way: MySQL's
+`UPPER('istanbul' COLLATE utf8mb4_tr_0900_ai_ci)` is `ISTANBUL`. The server
+defaults pass 5 of the 14 database cases on both, and neither server can
+normalize Unicode, so a decomposed `İ` never matches. The German
+collations are phonebook order (`Äpfel` before `Apfel`), not the
+dictionary order the German pack asks for.
+
 ## Why another test suite
 
 | | what it checks | expected outcomes | locale policy | runs against your app |

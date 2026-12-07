@@ -159,3 +159,28 @@ test("PostgreSQL with the ICU collation meets every database case; the default d
       await plain.close();
     }
   });
+
+const mysql = process.env.LOCALE_CASES_TEST_MYSQL?.split(" ").filter(Boolean);
+test("MySQL/MariaDB: the language collation keeps i and ı apart, the server default does not",
+  { skip: (!mysql || !hasPython) && "set LOCALE_CASES_TEST_MYSQL to a mysql client command" }, async () => {
+    const adapter = fileURLToPath(new URL("../../adapters/mysql/adapter.py", import.meta.url));
+    const modes = ["locale", "locale-as", "default"].map(mode => new ExecAdapter([python, adapter, mode, ...(mysql ?? [])]));
+    try {
+      const statuses: Map<string, string>[] = [];
+      for (const [i, adapterForMode] of modes.entries()) {
+        const report = await runCases(pack, adapterForMode, { name: `mysql-${i}` });
+        assert.equal(report.counts.error, 0, JSON.stringify(report.results.filter(r => r.status === "error")));
+        assert.equal(report.counts.unsupported, 11, "normalization and CSV are not database behaviors");
+        statuses.push(new Map(report.results.map(item => [item.id, item.status])));
+      }
+      const [withLocale, , withDefault] = statuses;
+      assert.ok(withLocale && withDefault);
+      assert.equal(withLocale.get("search.dotted-i"), "passed");
+      assert.equal(withLocale.get("search.dotless-is-distinct"), "passed");
+      assert.equal(withLocale.get("sort.alphabet"), "passed");
+      assert.equal(withDefault.get("search.dotless-is-distinct"), "failed");
+      assert.equal(withDefault.get("sort.alphabet"), "failed");
+    } finally {
+      for (const adapterForMode of modes) await adapterForMode.close();
+    }
+  });
