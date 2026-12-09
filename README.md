@@ -19,6 +19,8 @@ $ locale-cases --pack packs/tr-core.v1.json --exec "python=python3 adapters/pyth
 
 Full tables: [docs/compatibility.md](docs/compatibility.md).
 
+**In the browser:** [locale.korayoner.dev](https://locale.korayoner.dev/) runs both packs live in your browser three ways (locale-aware, no locale given, locale-blind), sets the results beside the committed Python, PostgreSQL, MySQL and MariaDB runs, and lets you try your own text. Build it with `npm run site` (output in `_site/`).
+
 The database is often where locale behavior breaks. Against PostgreSQL 17
 ([docs/postgresql.md](docs/postgresql.md)), the ICU collation of the
 pack's locale (`COLLATE "tr-TR-x-icu"`) passes every database case, while
