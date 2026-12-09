@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import type { Adapter } from "./adapter.js";
 import type { Case, CaseKind, Pack } from "./schema.js";
 
@@ -35,8 +34,24 @@ function need<T>(method: T | undefined): T {
   return method;
 }
 
+// Plain-data equality (strings, numbers, booleans, null, arrays, objects).
+// No Node.js built-ins here, so the runner also works in a browser.
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => sameValue(v, b[i]));
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every(k => Object.hasOwn(b, k) && sameValue((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
+export function hexBytes(hex: string): Uint8Array {
+  if (hex.length % 2 !== 0 || /[^0-9a-f]/i.test(hex)) throw new Error(`not a hex string: ${hex}`);
+  return Uint8Array.from({ length: hex.length / 2 }, (_, i) => parseInt(hex.slice(2 * i, 2 * i + 2), 16));
+}
+
 function inputBytes(input: Extract<Case, { kind: "csv" }>["input"]) {
-  return input.encoding === "utf8" ? new TextEncoder().encode(input.text) : Uint8Array.from(Buffer.from(input.hex, "hex"));
+  return input.encoding === "utf8" ? new TextEncoder().encode(input.text) : hexBytes(input.hex);
 }
 
 async function observe(testCase: Case, adapter: Adapter, locale: string): Promise<unknown> {
@@ -57,7 +72,7 @@ async function observe(testCase: Case, adapter: Adapter, locale: string): Promis
       // An encoder receives a copy so it cannot change the original observation.
       const encoded = await encode.call(adapter, decoded.rows.map(row => [...row]));
       const roundTrip = await decode.call(adapter, encoded);
-      return isDeepStrictEqual(decoded, roundTrip) ? decoded : { status: "round_trip_mismatch", decoded, roundTrip };
+      return sameValue(decoded, roundTrip) ? decoded : { status: "round_trip_mismatch", decoded, roundTrip };
     }
   }
 }
@@ -71,7 +86,7 @@ export async function runCases(pack: Pack, adapter: Adapter, options: { kind?: C
     let actual: unknown;
     try {
       actual = await observe(item, adapter, pack.locale);
-      status = isDeepStrictEqual(actual, item.expected) ? "passed" : "failed";
+      status = sameValue(actual, item.expected) ? "passed" : "failed";
     } catch (error) {
       status = error instanceof Unsupported ? "unsupported" : "error";
       actual = { status: status === "unsupported" ? "unsupported" : "adapter_error" };

@@ -37,7 +37,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
-    "test": "npm run build && node --test dist/test/replay.test.js",
+    "test": "npm run build && node --test dist/test/replay.test.js scripts/site-data.test.mjs",
+    "site": "npm run build && node scripts/build-site.mjs",
     "demo": "node dist/src/cli.js --pack packs/tr-core.v1.json",
     "test:translationum": "node integrations/translationum/check.mjs",
     "compat": "npm run build && node scripts/compat.mjs"

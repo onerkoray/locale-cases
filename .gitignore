@@ -2,3 +2,4 @@
 /dist/
 /.npm-cache/
 /.release/
+_site/
