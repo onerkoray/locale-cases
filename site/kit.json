@@ -1,0 +1,11 @@
+{
+  "id": "locale-cases",
+  "title": "Locale Cases · does your stack get Turkish and German text right?",
+  "description": "Turkish and German search, case mapping, sorting, Unicode normalization and CSV, tested live in your browser and against Python, PostgreSQL, MySQL and MariaDB.",
+  "tagline": "does your stack get the letters right?",
+  "note": "<span id=\"engine\"></span> · The browser columns run here, now; the others are the committed results of <a href=\"https://github.com/onerkoray/locale-cases/tree/main/docs\">the compatibility runs</a>.",
+  "repo": "onerkoray/locale-cases",
+  "licence": "MIT",
+  "logo": "../brand/logo.svg",
+  "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+}
