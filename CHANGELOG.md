@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- The page follows the korayoner.dev site kit (scripts/kit/): one head with canonical address, theme colours, a favicon set (SVG, ICO, 96 px PNG, touch icon) and a social card (og.png); the family logo tile; a footer with the licence, the source and the other projects. CI checks that the page still matches the kit.
+
 - **Browser page** (`site/`, `npm run site`, deployed by `.github/workflows/pages.yml`): both packs run live in the visitor's browser through the package's own runner, as locale-aware JavaScript, with no locale given (the device's language) and locale-blind JavaScript, beside the committed Python, PostgreSQL, MySQL and MariaDB results parsed from `docs/`. A case view shows input, expected value, what every stack produced and the locale-aware idiom; a playground runs the three approaches on any text.
 - The runner no longer imports Node.js built-ins (`sameValue` and `hexBytes` replace `node:util` and `Buffer`), so it runs unchanged in browsers.
 - MySQL and MariaDB adapter (`adapters/mysql/adapter.py`): search as

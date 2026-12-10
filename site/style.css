@@ -42,8 +42,6 @@ code, .mono { font-family: var(--mono); font-variant-ligatures: none; }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 650; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
 .brand svg { width: 24px; height: 24px; flex: none; }
 .brand small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
-.logo-bg { fill: var(--accent); } .logo-a { font: 19px Georgia, serif; fill: #fff; } .logo-b { font: 19px Georgia, serif; fill: #f0b45a; }
-:root[data-theme="light"] .logo-b { fill: #ffd08a; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-left: 8px; }
 .seg button { all: unset; cursor: pointer; padding: 6px 12px; font-size: 13px; color: var(--muted); }
 .seg button span { font: 11px var(--mono); color: var(--faint); margin-left: 4px; }
@@ -138,9 +136,8 @@ pre.code .c { color: var(--faint); }
 .how h3 { font-size: 14px; margin: 18px 0 6px; }
 .how p { color: var(--muted); line-height: 1.6; margin: 0 0 8px; }
 
-.foot { grid-column: 1 / -1; grid-row: 3; display: flex; gap: 14px; align-items: center; padding: 7px 14px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--faint); flex-wrap: wrap; }
-.foot a { color: var(--muted); }
-.foot .by { color: var(--muted); }
+.foot { grid-column: 1 / -1; grid-row: 3; }
+
 .tip { position: fixed; z-index: 70; pointer-events: none; background: var(--raise); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 10px; font-size: 12px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); max-width: 340px; }
 .tip code { font-size: 11.5px; overflow-wrap: anywhere; }
 
