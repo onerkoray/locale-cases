@@ -1,6 +1,6 @@
 # Security
 
-Report security issues privately to the maintainer. Share a synthetic example
+Report security issues privately to [iletisim@korayoner.dev](mailto:iletisim@korayoner.dev). Share a synthetic example
 and the affected version. Exclude credentials, private catalogue records, and
 other nonpublic information.
 
