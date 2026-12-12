@@ -22,7 +22,7 @@ $ locale-cases --pack packs/tr-core.v1.json --exec "python=python3 adapters/pyth
 
 Full tables: [docs/compatibility.md](docs/compatibility.md).
 
-**In the browser:** [locale.korayoner.dev](https://locale.korayoner.dev/) runs both packs live in your browser three ways (locale-aware, no locale given, locale-blind), sets the results beside the committed Python, PostgreSQL, MySQL and MariaDB runs, and lets you try your own text. Build it with `npm run site` (output in `_site/`).
+**In the browser:** [locale-cases.korayoner.dev](https://locale-cases.korayoner.dev/) runs both packs live in your browser three ways (locale-aware, no locale given, locale-blind), sets the results beside the committed Python, PostgreSQL, MySQL and MariaDB runs, and lets you try your own text. Build it with `npm run site` (output in `_site/`).
 
 The database is often where locale behavior breaks. Against PostgreSQL 17
 ([docs/postgresql.md](docs/postgresql.md)), the ICU collation of the
@@ -60,7 +60,15 @@ front end, the Python back end and the export job.
 
 ## Run
 
-Use Node.js 22 or later. From the project root:
+Use Node.js 22 or later. Install [Locale Cases from npm](https://www.npmjs.com/package/locale-cases) in your project and run the bundled packs:
+
+```sh
+npm install --save-dev locale-cases@0.2.0
+npm exec --offline -- locale-cases --pack node_modules/locale-cases/packs/tr-core.v1.json
+npm exec --offline -- locale-cases --pack node_modules/locale-cases/packs/de-core.v1.json
+```
+
+To run the tests from a source checkout:
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund

@@ -12,7 +12,7 @@
     "node": ">=22"
   },
   "bin": {
-    "locale-cases": "./dist/src/cli.js"
+    "locale-cases": "dist/src/cli.js"
   },
   "exports": {
     ".": {
@@ -32,7 +32,9 @@
     "integrations/translationum/check.mjs",
     "integrations/translationum/README.md",
     "CHANGELOG.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "adapters/mysql/adapter.py",
+    "CITATION.cff"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -50,5 +52,6 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "~7.0.2"
-  }
+  },
+  "homepage": "https://locale-cases.korayoner.dev/"
 }

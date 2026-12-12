@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 ### Changed
 
@@ -24,7 +24,7 @@
   passes 10/18 Turkish cases on Debian (glibc) and 9/18 on Alpine (musl).
 - CI runs the adapter against a `postgres:17` service.
 
-## 0.2.0
+### Added
 
 - **Any language.** `--exec NAME=COMMAND` runs a pack against an external
   program over JSON Lines (protocol `locale-cases.exec/1`, see
