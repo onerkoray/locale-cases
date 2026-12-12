@@ -7,5 +7,6 @@ authors:
     given-names: "Koray"
     orcid: "https://orcid.org/0009-0005-8730-3577"
 repository-code: "https://github.com/onerkoray/locale-cases"
+url: "https://locale-cases.korayoner.dev/"
 license: MIT
 abstract: "Portable regression cases for locale-aware search, case mapping, sorting, Unicode normalization, and CSV round trips."
