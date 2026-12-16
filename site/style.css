@@ -65,7 +65,7 @@ code, .mono { font-family: var(--mono); font-variant-ligatures: none; }
 .kpi .bar { height: 5px; border-radius: 3px; background: var(--bad-bg); margin-top: 7px; overflow: hidden; }
 .kpi .bar i { display: block; height: 5px; background: var(--ok); border-radius: 3px; }
 .kpi.live { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-.tabs { display: flex; gap: 2px; padding: 8px 20px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 3; overflow-x: auto; }
+.tabs { display: flex; flex: none; gap: 2px; padding: 8px 20px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 3; overflow-x: auto; }
 .tabs button { all: unset; cursor: pointer; padding: 8px 10px 10px; font-size: 13px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
 .tab { padding: 14px 20px 28px; }
