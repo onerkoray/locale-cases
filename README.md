@@ -6,6 +6,8 @@
 [![CI](https://github.com/onerkoray/locale-cases/actions/workflows/ci.yml/badge.svg)](https://github.com/onerkoray/locale-cases/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![locale-cases on npm](https://img.shields.io/npm/v/locale-cases)](https://www.npmjs.com/package/locale-cases)
 
+[Cite v0.1.0](CITATION.cff) · [DOI 10.5281/zenodo.25832343](https://doi.org/10.5281/zenodo.25832343)
+
 Portable, policy-explicit test cases for the locale behavior users see:
 search, case mapping, sorting, Unicode normalization and CSV round trips.
 A pack states what the product should do in a locale; adapters connect it to

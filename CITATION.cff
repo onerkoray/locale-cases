@@ -6,6 +6,10 @@ authors:
   - family-names: "Öner"
     given-names: "Koray"
     orcid: "https://orcid.org/0009-0005-8730-3577"
+doi: "10.5281/zenodo.25832343"
+version: "0.1.0"
+date-released: "2026-12-06"
+commit: "1f2577b2814f045a5cf6680d9a9c4cd57a68561c"
 repository-code: "https://github.com/onerkoray/locale-cases"
 url: "https://locale-cases.korayoner.dev/"
 license: MIT
